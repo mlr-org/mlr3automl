@@ -51,6 +51,7 @@ reference:
       - LearnerClassifAutoGlmnet
       - LearnerClassifAutoKKNN
       - LearnerClassifAutoLightGBM
+      - LearnerClassifAutoLimiX
       - LearnerClassifAutoMLP
       - LearnerClassifAutoRanger
       - LearnerClassifAutoResNet
@@ -65,6 +66,7 @@ reference:
       - LearnerRegrAutoGlmnet
       - LearnerRegrAutoKKNN
       - LearnerRegrAutoLightGBM
+      - LearnerRegrAutoLimiX
       - LearnerRegrAutoMLP
       - LearnerRegrAutoRanger
       - LearnerRegrAutoResNet
@@ -75,8 +77,10 @@ reference:
   - title: Isolated Python Learners
     contents:
       - LearnerClassifFastaiIsolated
+      - LearnerClassifLimiXIsolated
       - LearnerClassifTabFMIsolated
       - LearnerClassifTabPFNIsolated
+      - LearnerRegrLimiXIsolated
       - LearnerRegrTabFMIsolated
       - LearnerRegrTabPFNIsolated
   - title: Auto Configuration
@@ -90,6 +94,7 @@ reference:
       - AutoKKNN
       - AutoLda
       - AutoLightGBM
+      - AutoLimiX
       - AutoMLP
       - AutoRanger
       - AutoResNet

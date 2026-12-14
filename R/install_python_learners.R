@@ -2,18 +2,19 @@
 #'
 #' @description
 #' Creates a conda environment and installs the packages required by the Python learners.
-#' Installs the dependencies of the fastai auto learner, the tabfm auto learner, and the tabpfn auto learner.
+#' Installs the dependencies of the fastai, limix, tabfm, and tabpfn auto learners.
 #' The learners share a single environment, so one `RETICULATE_PYTHON` covers all of them.
 #'
 #' @details
 #' The environment is created under [tools::R_user_dir()] by default.
 #' The environment can exceed 10GB with torch/CUDA dependencies.
+#' LimiX is not released on PyPI and is installed from its GitHub repository, which requires `git`.
 #' The function downloads and installs Python packages and must therefore be called explicitly by the user.
 #' It is never called by any other function of the package.
 #'
 #' @param learners (`character()`)\cr
 #'   Learners to install the Python dependencies for.
-#'   One or more of `"fastai"`, `"tabfm"`, and `"tabpfn"`.
+#'   One or more of `"fastai"`, `"limix"`, `"tabfm"`, and `"tabpfn"`.
 #' @param envname (`character(1)`)\cr
 #'   Path to the conda environment directory.
 #'   Defaults to `mlr3automl-python` under [tools::R_user_dir("mlr3automl", "data")][tools::R_user_dir()].
@@ -33,11 +34,11 @@
 #' }
 #' @export
 install_python_learners = function(
-  learners = c("fastai", "tabfm", "tabpfn"),
+  learners = c("fastai", "limix", "tabfm", "tabpfn"),
   envname = file.path(tools::R_user_dir("mlr3automl", which = "data"), "mlr3automl-python"),
   python_version = "3.12"
 ) {
-  assert_subset(learners, c("fastai", "tabfm", "tabpfn"), empty.ok = FALSE)
+  assert_subset(learners, c("fastai", "limix", "tabfm", "tabpfn"), empty.ok = FALSE)
   assert_string(envname)
   assert_string(python_version)
   require_namespaces("reticulate")
@@ -64,6 +65,9 @@ install_python_learners = function(
       "opencv-python",
       "scikit-image"
     )
+  }
+  if ("limix" %in% learners) {
+    packages = c(packages, limix_python_packages()$packages)
   }
   if ("tabfm" %in% learners) {
     # "safetensors" is not part of the "pytorch" extra but is needed to load the weights
