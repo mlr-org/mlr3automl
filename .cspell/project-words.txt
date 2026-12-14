@@ -91,6 +91,7 @@ sobol
 spambase
 stackoverflow
 sylvine
+Limix
 Tabfm
 Tabpfn
 testthat
@@ -99,6 +100,7 @@ tgens
 trafo
 tsks
 tuningspaces
+unmarshals
 unpickles
 volkert
 wdbc

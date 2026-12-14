@@ -54,7 +54,7 @@ clean_reticulate_env = function() {
   Sys.unsetenv(c("VIRTUAL_ENV", "VIRTUAL_ENV_PROMPT", "PYTHONPATH", "R_SESSION_INITIALIZED"))
 }
 
-# whether a python-torch learner (tabpfn, tabfm, fastai) must isolate its callr session from
+# whether a python-torch learner (tabpfn, tabfm, limix, fastai) must isolate its callr session from
 # mlr3torch's libtorch (see isolated_model.R). TRUE whenever this run's own learners declare
 # mlr3torch (checked before its namespace is necessarily loaded, since graph() build order across
 # autos is not guaranteed), or when mlr3torch is already loaded in the calling process -- e.g. from
@@ -70,10 +70,12 @@ needs_python_isolation = function(autos) {
 # requirements in one session do not spawn a callr session each time.
 python_package_cache = new.env(parent = emptyenv())
 
-check_python_packages = function(packages, python_version = NULL) {
+# `modules` are the python modules that are probed, one per requirement in `packages`.
+# by default they are derived from the requirements, which fails for direct references like "pkg @ git+url".
+check_python_packages = function(packages, python_version = NULL, modules = NULL) {
   # the probe is expensive (a callr session that resolves the python environment)
   # and the result is stable within a session, so cache it per requirement set.
-  key = calculate_hash(packages, python_version)
+  key = calculate_hash(packages, python_version, modules)
   cached = python_package_cache[[key]]
   if (!is.null(cached)) {
     return(cached)
@@ -86,14 +88,16 @@ check_python_packages = function(packages, python_version = NULL) {
   # loads second breaks.
   available = tryCatch(
     callr::r(
-      function(packages, python_version) {
+      function(packages, python_version, modules) {
         Sys.unsetenv(c("VIRTUAL_ENV", "VIRTUAL_ENV_PROMPT", "PYTHONPATH", "R_SESSION_INITIALIZED"))
         reticulate::py_require(packages, python_version = python_version)
         # strip version specifiers and extras e.g. "fastcore<2.0.0" -> "fastcore", "tabfm[pytorch]" -> "tabfm"
-        modules = gsub("[<>=!~\\[].*$", "", packages)
+        if (is.null(modules)) {
+          modules = gsub("[<>=!~\\[].*$", "", packages)
+        }
         vapply(modules, reticulate::py_module_available, logical(1L), USE.NAMES = FALSE)
       },
-      args = list(packages = packages, python_version = python_version)
+      args = list(packages = packages, python_version = python_version, modules = modules)
     ),
     error = function(e) sprintf("Python package check failed: %s", conditionMessage(e))
   )
